@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  workflow_dispatch:
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-release:
+    name: Validate release metadata
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-tags: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install bumpver
+        run: python -m pip install bumpver
+
+      - name: Preview patch version
+        id: preview
+        shell: bash
+        run: |
+          diff=$(bumpver update --patch --dry --no-push)
+          version=$(grep -oP '^\+version = "\K[0-9.]+(?="$)' <<< "$diff")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Validate upcoming release metadata
+        uses: ./.github/actions/validate-release-meta
+        with:
+          version: ${{ steps.preview.outputs.version }}
+
+  lint-imports:
+    needs: validate-release
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install Import Linter
+        run: python -m pip install import-linter
+
+      - name: Run Import Linter
+        run: PYTHONPATH=src lint-imports
+
+  tests:
+    name: Tests
+    needs: lint-imports
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository with Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Pull Git LFS files
+        run: git lfs pull
+
+      - name: Set up Miniconda
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          auto-activate-base: false
+
+      - name: Create Conda environment
+        shell: bash -el {0}
+        run: conda env create -f resources/envs/agi.engineer.yml
+
+      - name: Install dependencies
+        shell: bash -el {0}
+        run: conda run -n agi.engineer pip install -e ".[dev]"
+
+      - name: Run tests
+        shell: bash -el {0}
+        run: conda run -n agi.engineer python -m pytest

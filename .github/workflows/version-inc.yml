@@ -1,0 +1,46 @@
+name: Version Increment
+
+on:
+  workflow_call:
+    outputs:
+      revision:
+        value: ${{ jobs.bump-version.outputs.revision }}
+      version:
+        value: ${{ jobs.bump-version.outputs.version }}
+
+permissions:
+  contents: write
+
+jobs:
+  bump-version:
+    runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.push.outputs.revision }}
+      version: ${{ steps.validate.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Increment patch version locally
+        run: |
+          python -m pip install bumpver
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bumpver update --patch --no-push
+
+      - name: Validate release metadata
+        id: validate
+        uses: ./.github/actions/validate-release-meta
+
+      - name: Push the validated version
+        id: push
+        run: |
+          git push origin HEAD:refs/heads/main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+

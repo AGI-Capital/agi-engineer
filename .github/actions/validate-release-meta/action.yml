@@ -1,0 +1,33 @@
+name: Validate release metadata
+description: Check the proposed or actual package version against the latest changelog entry.
+inputs:
+  version:
+    description: Proposed version from the dry run. Defaults to the version in pyproject.toml.
+    required: false
+outputs:
+  version:
+    description: Validated package version
+    value: ${{ steps.check.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        PROPOSED_VERSION: ${{ inputs.version }}
+      run: |
+        version=$PROPOSED_VERSION
+        if [[ -z "$version" ]]; then
+          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+        fi
+        changelog=$(grep -m1 -oP '^## \[\K[^\]]+' src/.info/CHANGELOG.md)
+        if [[ "$version" != "$changelog" ]]; then
+          echo "Package version $version does not match changelog version $changelog."
+          exit 1
+        fi
+        if git show-ref --verify --quiet "refs/tags/v$version"; then
+          echo "Release tag v$version already exists."
+          exit 1
+        fi
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+

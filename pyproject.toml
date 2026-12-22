@@ -1,0 +1,179 @@
+[build-system]
+requires = [
+    "setuptools>=69",
+    "wheel",
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agi.engineer"
+version = "2026.12.0"
+description = 'Python package for AGI Engineer.'
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = 'AGI Capital' },
+]
+keywords = []
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+    "Topic :: Utilities",
+    "Private :: Do Not Upload",
+]
+dependencies = [
+    "typer>=0.12",
+]
+[project.urls]
+Homepage = "https://github.com/AGI-Capital/agi-engineer"
+Issues = "https://github.com/AGI-Capital/agi-engineer/issues"
+Documentation = "https://agi-engineer.readthedocs.io/"
+
+[project.scripts]
+agi-engineer = "agi.engineer.cli:app"
+
+[project.optional-dependencies]
+dev = [
+    "bumpver",
+    "matplotlib",
+    "pytest>=8.4.2",
+    "timm",
+    "ruff==0.16.1",
+    "sphinx",
+    "shibuya",
+    "jupyterlab",
+    "twine",
+    "build",
+    "tqdm",
+    "import-linter",
+    "pre-commit>=3.7",
+    "pytest-cov>=5.0",
+]
+docs = [
+    "sphinx>=7.0",
+    "sphinx-rtd-theme",
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["agi.engineer", "agi.engineer.*"]
+
+[tool.pytest.ini_options]
+norecursedirs = ["migrations"]
+python_files = ["test_*.py", "*_test.py", "tests.py"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--doctest-modules",
+    "--doctest-glob=*.rst",
+    "--tb=short",
+]
+testpaths = ["tests"]
+filterwarnings = ["error"]
+
+[tool.bumpver]
+current_version = "2026.12.0"
+version_pattern = "YYYY.MM.PATCH"
+commit_message = "ver(agi.engineer): bump version from {old_version} -> {new_version}"
+commit = true
+tag = false
+push = true
+version_regex = "(?P<year>[0-9]{4})\\.(?P<month>[0-9]{1,2})\\.(?P<patch>[0-9]+)"
+version_replacement = "{year}.{month}.{patch}"
+
+[tool.bumpver.file_patterns]
+"pyproject.toml" = [
+    'current_version = "{version}"',
+    'version = "{version}"',
+]
+"README.md" = [
+    "v-{version}",
+]
+"src/agi/engineer/version.py" = [
+    '__version__ = "{version}"',
+]
+"docs/conf.py" = [
+    'version = release = "{version}"',
+]
+"docs/readme.rst" = [
+    'agi.engineer \[v-{version}\]',
+]
+
+
+[tool.ruff]
+line-length = 140
+extend-exclude = ["docs/conf.py", "resources/scripts/deploy.py"]
+preview = true
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "blind-except",
+    "any-type",
+    "missing-trailing-comma",
+    "multi-line-summary-second-line",
+    "missing-trailing-period",
+    "non-imperative-mood",
+    "missing-blank-line-after-last-section",
+    "missing-terminal-punctuation",
+    "EM",
+    "raw-string-in-exception",
+    "commented-out-code",
+    "boolean-type-hint-positional-argument",
+    "boolean-default-value-positional-argument",
+    "too-many-arguments",
+    "PTH",
+    "unnecessary-assign",
+    "print",
+    "raise-vanilla-args",
+    "complex-structure",
+    "too-many-positional-arguments",
+    "magic-value-comparison",
+    "missing-blank-line-after-summary",
+    "camelcase-imported-as-acronym",
+    "non-empty-init-module",
+    "too-many-statements-in-try-clause",
+    "too-many-branches",
+    "too-many-statements",
+    "too-many-locals",
+    "property-docstring-starts-with-verb",
+    "raise-within-try",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"docs/conf.py" = ["builtin-variable-shadowing", "undocumented-public-module", "implicit-namespace-package", "bad-quotes-inline-string", "utf8-encoding-declaration", "format-literals", "printf-string-formatting", "f-string", "unsorted-imports", "missing-trailing-comma"]
+"resources/scripts/*.py" = ["undocumented-public-module", "implicit-namespace-package", "utf8-encoding-declaration"]
+"tests/*.py" = ["missing-return-type-undocumented-public-function", "undocumented-public-module", "undocumented-public-function", "implicit-namespace-package", "map-int-version-parsing", "assert", "incorrect-dict-iterator", "unused-loop-control-variable", "magic-value-comparison", "non-lowercase-variable-in-function", "import-outside-top-level", "missing-return-type-private-function"]
+"src/**/__init__.py" = ["non-empty-init-module", "unused-import", "missing-copyright-notice", "undefined-local-with-import-star", "undocumented-public-package"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.importlinter]
+root_package = "agi.engineer"
+
+[[tool.importlinter.contracts]]
+name = "CLI must not import the module entrypoint"
+type = "forbidden"
+source_modules = ["agi.engineer.cli"]
+forbidden_modules = ["agi.engineer.__main__"]
+allow_indirect_imports = false
