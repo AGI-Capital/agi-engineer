@@ -80,6 +80,7 @@ norecursedirs = ["migrations"]
 python_files = ["test_*.py", "*_test.py", "tests.py"]
 addopts = [
     "-ra",
+    "-p", "no:asyncio",
     "--strict-markers",
     "--doctest-modules",
     "--doctest-glob=*.rst",
