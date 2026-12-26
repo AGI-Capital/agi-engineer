@@ -132,7 +132,8 @@ indent-style = "space"
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-    "blind-except",
+    "suspicious-non-cryptographic-random-usage",
+    "catch-exception-or-base-exception",
     "any-type",
     "missing-trailing-comma",
     "multi-line-summary-second-line",
