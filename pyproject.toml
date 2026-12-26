@@ -44,9 +44,17 @@ Documentation = "https://agi-engineer.readthedocs.io/"
 
 [project.scripts]
 agi-engineer = "agi.engineer.cli:app"
+agi-engineer-mcp = "agi.engineer.mcp.__main__:main"
 
 [project.optional-dependencies]
+mcp = [
+    "agi-data[mcp] @ git+https://github.com/AGI-Capital/agi-data.git",
+    "mcp>=1.30,<2",
+    "pydantic>=2",
+    "structlog>=23",
+]
 dev = [
+    "agi.engineer[mcp]",
     "bumpver",
     "matplotlib",
     "pytest>=8.4.2",
