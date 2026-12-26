@@ -1,4 +1,13 @@
-"""Package metadata for agi.engineer."""
+"""
+AGI Engineer Public API
+=======================
+*Created on 2026-12-22 by Ismail Baris*
+*Copyright (C) 2026*
+*For COPYING and LICENSE details, please refer to the LICENSE file*
+
+Expose the ML4T feature engineering and preprocessing interfaces alongside
+the AGI strategy package. Report the installed versions of both libraries.
+"""
 
 from importlib.metadata import PackageNotFoundError as _PackageNotFoundError
 from importlib.metadata import version as _dist_version
@@ -36,6 +45,7 @@ from ml4t.engineer.preprocessing import (
     TransformType,
 )
 
+from . import strategies
 from .version import __version__
 
 __all__ = [
