@@ -31,8 +31,10 @@ classifiers = [
     "Private :: Do Not Upload",
 ]
 dependencies = [
+    "polars",
     "typer>=0.12",
     "ml4t-engineer @ git+https://github.com/AGI-Capital/engineer.git",
+    "agi-backtest @ git+https://github.com/AGI-Capital/agi-backtest.git"
 ]
 
 [project.urls]
